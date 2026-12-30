@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lista de mercado</title>
+<meta name="claude:search" content="App de listas em português, feito para o mercado. A pessoa digita itens, que são separados por setor, marca o que já pegou, soma preços e compartilha a lista por texto ou link. Visual amarelo e vermelho de encarte de supermercado. Também chamado de lista de compras ou checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd400">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="col" id="topo"></div></header>
+<main class="col">
+  <p id="aviso" hidden>Este navegador não está deixando salvar. As listas somem ao fechar a página.</p>
+  <form id="add" hidden autocomplete="off">
+    <label class="so-leitor" for="novo">Adicionar item</label>
+    <textarea id="novo" rows="1" enterkeyhint="done" placeholder="Ex.: 2 kg arroz, leite, pão"></textarea>
+    <button class="pri">Adicionar</button>
+  </form>
+  <div id="sug" aria-label="Sugestões"></div>
+  <div id="corpo"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
