@@ -1,5 +1,5 @@
 // Rede primeiro (para receber atualizações), cópia guardada quando não há sinal.
-const CACHE = 'listando-v2', ARQ = ['./', 'index.html', 'style.css', 'nunito.woff2', 'aparencia.js', 'logica.js', 'app.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
+const CACHE = 'listando-v3', ARQ = ['./', 'index.html', 'style.css', 'nunito.woff2', 'aparencia.js', 'logica.js', 'app.js', 'nuvem.js', 'firebase/firebase-app.js', 'firebase/firebase-auth.js', 'firebase/firebase-firestore.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('list') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

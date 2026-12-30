@@ -27,12 +27,14 @@
           const alvo = ' ' + [v, ...resto].join(' ') + ' ';
           // expressões de várias palavras também precisam existir como item, não como vizinhas na lista
           if (tam > 1 && !COMPOSTOS.has(alvo.trim())) continue;
-          const s = SETORES.find(s => (' ' + norm(s.p) + ' ').includes(alvo));
+          const s = SETORES.find(s => (' ' + (tam > 1 ? norm(s.p) : soltas(s)) + ' ').includes(alvo));
           if (s && !/^(de|do|da|em|com|e|ou|para)$/.test(v)) return s.id;
         }
       }
     return 'outros';
   }
+  // sem as expressões: "queijo" não pode cair em padaria por causa de "pão de queijo"
+  const soltas = s => s.soltas ??= [...COMPOSTOS].reduce((t, c) => t.replace(` ${c} `, ' '), ` ${norm(s.p)} `);
   const COMPOSTOS = new Set(('batata doce|cheiro verde|pao de forma|pao de queijo|pao frances|peito de frango|carne moida|peito de peru|leite condensado|creme de leite|leite em po|leite de coco|molho de tomate|extrato de tomate|grao de bico|batata palha|farinha de mandioca|caldo de carne|caldo de frango|batata congelada|polpa de fruta|agua de coco|agua com gas|suco de laranja|suco de uva|agua sanitaria|saco de lixo|papel toalha|pano de chao|sabao em po|lustra moveis|papel aluminio|filtro de cafe|papel higienico|pasta de dente|creme dental|escova de dente|fio dental|lenco umedecido|protetor solar|areia de gato|tapete higienico').split('|'));
 
   const UN = 'kg|quilos?|g|gramas?|l|litros?|ml|un|unidades?|cx|caixas?|pct|pacotes?|dz|d[uú]zias?|latas?|garrafas?|ma[cç]os?|bandejas?|potes?|sacos?';
@@ -91,6 +93,21 @@
     const cab = b.t > a.t ? b : a;
     return { ...a, nome: cab.nome, tipo: cab.tipo, t: cab.t, itens: [...m.values()] };
   }
+  // Junta os itens daqui com os do servidor. esp: o "t" de cada item já enviado; t diferente = mudou aqui e falta enviar.
+  // completo: false quando os dados vieram só da memória do aparelho e podem estar faltando itens.
+  function conciliar(itens, esp, remotos, completo) {
+    const r = new Map(remotos.map(i => [i.id, i])), fica = [], novo = {};
+    const guarda = (i, t) => { fica.push(i); if (t !== undefined) novo[i.id] = t; };
+    for (const i of itens) {
+      const rem = r.get(i.id);
+      if (esp[i.id] !== i.t && (!rem || i.t > rem.t)) guarda(i, esp[i.id]);
+      else if (rem) guarda(rem, rem.t);
+      else if (!completo && !i.del) guarda(i, esp[i.id]);
+      r.delete(i.id);
+    }
+    for (const rem of r.values()) guarda(rem, rem.t);
+    return { itens: fica, esp: novo };
+  }
   function comoTexto(l) {
     const linha = i => `- ${i.n}${i.q ? ` (${i.q})` : ''}`;
     const falta = vivos(l).filter(i => !i.ok);
@@ -98,6 +115,6 @@
     return `*${l.nome}*` + SETORES.map(s => [s, falta.filter(i => i.s === s.id)]).filter(x => x[1].length)
       .map(([s, is]) => `\n\n${s.nome}\n${is.map(linha).join('\n')}`).join('');
   }
-  const L = { SETORES, norm, setorDe, lerItem, lerItens, lerPreco, id, vivos, codificar, decodificar, mesclar, comoTexto };
+  const L = { SETORES, norm, setorDe, lerItem, lerItens, lerPreco, id, vivos, codificar, decodificar, mesclar, conciliar, comoTexto };
   if (typeof module !== 'undefined') module.exports = L; else raiz.Logica = L;
 })(globalThis);

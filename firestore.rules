@@ -1,0 +1,72 @@
+rules_version = '2';
+// Cole este arquivo em: Firebase > Firestore Database > Regras > Publicar.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function eu() { return request.auth.uid; }
+    function entrou() { return request.auth != null; }
+    function lista(id) { return get(/databases/$(db)/documents/listas/$(id)).data; }
+    function convite(c) { return get(/databases/$(db)/documents/convites/$(c)).data; }
+    function valido(c) { return request.time < c.criado + duration.value(7, 'd'); }
+
+    match /listas/{id} {
+      function nova() { return request.resource.data; }
+      function velha() { return resource.data; }
+      function mudou(campos) { return nova().diff(velha()).affectedKeys().hasOnly(campos); }
+      function formatoOk() {
+        return nova().keys().hasOnly(['nome', 'tipo', 't', 'dono', 'membros', 'nomes', 'entrada'])
+          && nova().nome is string && nova().nome.size() > 0 && nova().nome.size() <= 60
+          && nova().tipo in ['m', 's'] && nova().t is number
+          && nova().membros is list && nova().membros.size() <= 10
+          && nova().nomes is map && nova().nomes.size() <= 10;
+      }
+      // entra quem tem um convite válido, que é apagado no mesmo passo (vale uma vez)
+      function entrando() {
+        return mudou(['membros', 'nomes', 'entrada'])
+          && !(eu() in velha().membros)
+          && nova().membros == velha().membros.concat([eu()])
+          && nova().nomes.diff(velha().nomes).affectedKeys().hasOnly([eu()])
+          && nova().nomes[eu()] is string && nova().nomes[eu()].size() <= 40
+          && convite(nova().entrada).lista == id
+          && valido(convite(nova().entrada))
+          && !existsAfter(/databases/$(db)/documents/convites/$(nova().entrada));
+      }
+      function saindo() {
+        return mudou(['membros', 'nomes']) && eu() in velha().membros && eu() != velha().dono
+          && nova().membros == velha().membros.removeAll([eu()])
+          && nova().nomes.diff(velha().nomes).affectedKeys().hasOnly([eu()]);
+      }
+      function donoRemovendo() {
+        return mudou(['membros', 'nomes']) && eu() == velha().dono
+          && eu() in nova().membros && velha().membros.hasAll(nova().membros);
+      }
+
+      allow read: if entrou() && eu() in resource.data.membros;
+      allow create: if entrou() && nova().dono == eu() && nova().membros == [eu()] && formatoOk();
+      allow update: if entrou() && formatoOk() && (
+        (eu() in velha().membros && mudou(['nome', 'tipo', 't']))
+        || entrando() || saindo() || donoRemovendo());
+      allow delete: if entrou() && eu() == resource.data.dono;
+
+      match /itens/{item} {
+        function i() { return request.resource.data; }
+        allow read, delete: if entrou() && eu() in lista(id).membros;
+        allow create, update: if entrou() && eu() in lista(id).membros
+          && i().keys().hasOnly(['n', 'q', 's', 'ok', 'p', 't'])
+          && i().n is string && i().n.size() > 0 && i().n.size() <= 80
+          && i().q is string && i().q.size() <= 30
+          && i().s is string && i().s.size() <= 20
+          && i().ok is bool && i().p is number && i().t is number;
+      }
+    }
+
+    match /convites/{c} {
+      allow get: if entrou();
+      allow create: if entrou()
+        && request.resource.data.keys().hasOnly(['lista', 'de', 'criado'])
+        && request.resource.data.de == eu() && request.resource.data.criado == request.time
+        && lista(request.resource.data.lista).dono == eu();
+      allow delete: if entrou() && (resource.data.de == eu()
+        || eu() in getAfter(/databases/$(db)/documents/listas/$(resource.data.lista)).data.membros);
+    }
+  }
+}

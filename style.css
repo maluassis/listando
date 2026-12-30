@@ -115,6 +115,8 @@ dialog label{display:grid;gap:4px;font-weight:700}
 .pals button{justify-content:flex-start;gap:12px;border-radius:14px}
 .pals span{display:flex}
 .pals i{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}.pals i:first-child{margin:0}
+.largo{width:100%}.pessoa{flex:1;padding:8px 0}button:disabled{opacity:.55}
+.erro{color:light-dark(#b3261e,#ff8a80)!important;font-weight:700}
 #toast{position:fixed;inset:auto 0 84px;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:50px;box-shadow:0 4px 18px #0004}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

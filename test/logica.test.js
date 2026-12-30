@@ -6,7 +6,7 @@ test('lê quantidade', () => {
 });
 test('separa vários itens', () => eq(L.lerItens('arroz, 1,5 kg carne,pão\nleite').map(i => i.n), ['arroz', 'carne', 'pão', 'leite']));
 test('setores', () => {
-  for (const [n, s] of Object.entries({ Tomates: 'horti', 'Molho de tomate': 'mercearia', 'leite condensado': 'mercearia', leite: 'frios', ovos: 'frios', 'papel higiênico': 'higiene', 'papel toalha': 'limpeza',
+  for (const [n, s] of Object.entries({ Tomates: 'horti', queijo: 'frios', 'pão de queijo': 'padaria', frango: 'acougue', batata: 'horti', 'café': 'mercearia', 'carne': 'acougue', coco: 'outros', milho: 'mercearia', 'suco de uva': 'bebidas', uva: 'horti', 'Molho de tomate': 'mercearia', 'leite condensado': 'mercearia', leite: 'frios', ovos: 'frios', 'papel higiênico': 'higiene', 'papel toalha': 'limpeza',
     'pães': 'padaria', 'Limões': 'horti', 'peito de frango': 'acougue', 'água sanitária': 'limpeza', 'água': 'bebidas', 'Sabão em pó': 'limpeza', parafuso: 'outros', 'ração': 'pet', maçãs: 'horti', 'batata doce': 'horti', 'filtro de café': 'limpeza' }))
     eq(L.setorDe(n), s, n);
 });
@@ -20,3 +20,13 @@ test('mescla: mais recente vence, remoção vale, novo entra', () => {
   eq([r.nome, r.itens[0].ok, L.vivos(r).map(x => x.id)], ['B', true, ['a', 'c']]);
 });
 test('texto volta a virar itens', () => eq(L.lerItem(L.comoTexto({ ...lista(), itens: [{ id: 'x', n: 'Uva', q: '1 kg', s: 'horti' }] }).split('\n').pop()), { n: 'Uva', q: '1 kg' }));
+test('conciliar com o servidor', () => {
+  const i = (id, t, x) => ({ id, n: id, t, ...x });
+  const aqui = [i('igual', 1), i('mudeiAqui', 9), i('mudouLa', 1), i('novoAqui', 5), i('apagadoLa', 1), { id: 'apaguei', del: 1, t: 7 }];
+  const esp = { igual: 1, mudeiAqui: 2, mudouLa: 1, apagadoLa: 1, apaguei: 7 };
+  const la = [i('igual', 1), i('mudeiAqui', 2), i('mudouLa', 4, { ok: true }), i('novoLa', 3)];
+  const r = L.conciliar(aqui, esp, la, true);
+  eq(r.itens.map(x => [x.id, x.t]), [['igual', 1], ['mudeiAqui', 9], ['mudouLa', 4], ['novoAqui', 5], ['novoLa', 3]]);
+  eq(r.esp, { igual: 1, mudeiAqui: 2, mudouLa: 4, novoLa: 3 });
+  eq(L.conciliar(aqui, esp, [], false).itens.map(x => x.id), ['igual', 'mudeiAqui', 'mudouLa', 'novoAqui', 'apagadoLa'], 'memória incompleta não apaga nada');
+});
