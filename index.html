@@ -1,26 +1,28 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-pal="mandala" data-tam="m">
 <head>
 <meta charset="utf-8">
 <title>Listando</title>
-<meta name="claude:search" content="App de listas em português, feito para o mercado. A pessoa digita itens, que são separados por setor, marca o que já pegou, soma preços e compartilha a lista por texto ou link. Visual amarelo e vermelho de encarte de supermercado. Também chamado de lista de compras ou checklist.">
+<meta name="claude:search" content="App de listas em português, feito para o mercado. A pessoa digita itens, que são separados por setor, marca o que já pegou, soma preços e compartilha a lista por texto ou link. Visual claro e arredondado, com seis paletas de cores e três tamanhos. Também chamado de lista de compras ou checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffd400">
+<meta name="theme-color" content="#d4f0f4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
 <link rel="stylesheet" href="style.css">
+<script src="aparencia.js"></script>
 </head>
 <body>
 <header><div class="col" id="topo"></div></header>
 <main class="col">
   <p id="aviso" hidden>Este navegador não está deixando salvar. As listas somem ao fechar a página.</p>
-  <form id="add" hidden autocomplete="off">
-    <label class="so-leitor" for="novo">Adicionar item</label>
-    <textarea id="novo" rows="1" enterkeyhint="done" placeholder="Ex.: 2 kg arroz, leite, pão"></textarea>
-    <button class="pri">Adicionar</button>
-  </form>
   <div id="sug" aria-label="Sugestões"></div>
   <div id="corpo"></div>
+  <form id="add" class="pe" hidden autocomplete="off">
+    <label class="so-leitor" for="novo">Adicionar item</label>
+    <textarea id="novo" rows="1" enterkeyhint="done" placeholder="2 kg arroz, leite..."></textarea>
+    <button class="pri mais" aria-label="Adicionar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
+  <div id="criar" class="pe" hidden><button class="pri" data-a="nova">Nova lista</button></div>
 </main>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"></dialog>

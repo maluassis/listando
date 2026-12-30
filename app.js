@@ -23,27 +23,30 @@ const plural = n => n === 1 ? '1 item' : n + ' itens';
 
 function desenhar() {
   const l = atual();
-  $('add').hidden = $('sug').hidden = !l;
+  $('add').hidden = $('sug').hidden = !l; $('criar').hidden = !!l;
   l ? desenharLista(l) : desenharInicio();
 }
+const barra = (n, de) => `<span class="barra" style="display:block"><i style="width:${de ? n / de * 100 : 0}%"></i></span>`;
+const CESTA = '<svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M10 14v3M14 14v3"/></svg>';
+const CERTO = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg>';
 function desenharInicio() {
-  $('topo').innerHTML = `<h1>Minhas listas</h1><button class="pri" data-a="nova">Nova lista</button>`;
-  $('corpo').innerHTML = est.listas.length ? `<ul>${est.listas.map(l => {
+  $('topo').innerHTML = `<div class="linha"><h1>Minhas listas</h1><button data-a="aparencia">Aparência</button></div>`;
+  $('corpo').innerHTML = est.listas.length ? `<ul class="cartoes">${est.listas.map(l => {
     const v = L.vivos(l), f = v.filter(i => !i.ok).length;
-    return `<li><button class="abre" data-a="abrir" data-id="${l.id}"><span>${esc(l.nome)}</span><small>${!v.length ? 'vazia' : f ? 'faltam ' + f + ' de ' + v.length : 'tudo pronto'}</small></button></li>`;
-  }).join('')}</ul>` : `<div class="vazio"><b>Nenhuma lista por aqui</b>Crie uma para o mercado, a farmácia ou o que precisar.</div>`;
+    return `<li><button class="cartao abre" data-a="abrir" data-id="${l.id}"><span class="linha"><span>${esc(l.nome)}</span><small>${!v.length ? 'vazia' : f ? (f === 1 ? 'falta 1' : 'faltam ' + f) : 'tudo pronto'}</small></span>${barra(v.length - f, v.length)}</button></li>`;
+  }).join('')}</ul>` : `<div class="cena"><span class="bola">${CESTA}</span><b>Nenhuma lista por aqui</b>Crie uma para o mercado, a farmácia ou o que precisar.</div>`;
 }
 function desenharLista(l) {
   const v = L.vivos(l), feitos = v.filter(i => i.ok), falta = v.filter(i => !i.ok);
   const soma = is => is.reduce((s, i) => s + (i.p || 0), 0), total = soma(v);
-  $('topo').innerHTML = `<div class="linha"><button data-a="inicio">Minhas listas</button><button class="pri" data-a="compartilhar">Compartilhar</button></div>
-    <h1>${esc(l.nome)}</h1><div class="linha"><span>${v.length ? `${feitos.length} de ${plural(v.length)}` : 'Lista vazia'}</span>${total ? `<b>${reais(soma(feitos))} de ${reais(total)}</b>` : ''}</div>
-    <div class="barra"><i style="width:${v.length ? feitos.length / v.length * 100 : 0}%"></i></div>`;
+  $('topo').innerHTML = `<div class="linha"><button class="nu volta" data-a="inicio" aria-label="Minhas listas"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${esc(l.nome)}</h1><button class="pri" data-a="compartilhar">Compartilhar</button></div>`
+    + (v.length ? `<div class="linha info"><span>${feitos.length} de ${plural(v.length)}</span>${total ? `<b>${reais(soma(feitos))} de ${reais(total)}</b>` : ''}</div>${barra(feitos.length, v.length)}` : '');
   const linha = i => `<li class="${i.ok ? 'ok' : ''}"><label><input type="checkbox" id="c-${i.id}" data-id="${i.id}" ${i.ok ? 'checked' : ''} aria-label="${esc(i.n)}"></label>
     <button class="item" data-a="editar" data-id="${i.id}"><span>${esc(i.n)}</span><small>${[esc(i.q), i.p ? reais(i.p) : ''].filter(Boolean).join(' · ')}</small></button></li>`;
-  const grupo = (t, is) => is.length ? `<h2>${t}</h2><ul>${is.map(linha).join('')}</ul>` : '';
-  $('corpo').innerHTML = (v.length ? '' : `<div class="vazio"><b>O que está faltando em casa?</b>Escreva acima, ou toque numa sugestão. Dá para colar uma lista inteira de uma vez.</div>`)
-    + (l.tipo === 's' ? (falta.length ? `<ul>${falta.map(linha).join('')}</ul>` : '') : L.SETORES.map(s => grupo(s.nome, falta.filter(i => i.s === s.id))).join(''))
+  const grupo = (t, is) => is.length ? `<h2>${t}</h2><ul class="itens">${is.map(linha).join('')}</ul>` : '';
+  $('corpo').innerHTML = (!v.length ? `<div class="cena"><span class="bola">${CESTA}</span><b>Nada por aqui ainda</b>Escreva o primeiro item ou cole uma lista inteira.</div>`
+    : falta.length ? '' : `<div class="cena fim"><span class="bola">${CERTO}</span><b>${l.tipo === 's' ? 'Tudo feito!' : 'Tudo no carrinho!'}</b>${plural(v.length)}${total ? ', ' + reais(total) : ''}</div>`)
+    + (l.tipo === 's' ? (falta.length ? `<ul class="itens">${falta.map(linha).join('')}</ul>` : '') : L.SETORES.map(s => grupo(s.nome, falta.filter(i => i.s === s.id))).join(''))
     + grupo(l.tipo === 's' ? 'Feito' : 'No carrinho', feitos)
     + `<div class="acoes">${feitos.length ? `<button data-a="limpar">Remover marcados</button><button data-a="desmarcar">Desmarcar tudo</button>` : ''}<button data-a="config">Editar lista</button></div>`;
   const tem = new Set(v.map(i => L.norm(i.n)));
@@ -96,6 +99,16 @@ const acoes = {
   inicio() { est.atual = null; salvar(); scrollTo(0, 0); },
   abrir(d) { est.atual = d.id; salvar(); scrollTo(0, 0); },
   fechar() { $('dlg').close(); },
+  aparencia() {
+    const A = Aparencia, ops = (k, os) => `<div class="ops">${os.map(([v, n]) => `<button data-a="ajustar" data-k="${k}" data-v="${v}" aria-pressed="${A.at[k] === v}">${n}</button>`).join('')}</div>`;
+    dialogo(`<h3>Aparência</h3><h4>Cores</h4><div class="pals">${A.PALETAS.map(([id, n, c]) => `<button data-a="ajustar" data-k="pal" data-v="${id}" aria-pressed="${A.at.pal === id}" class="pal"><span>${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${n}</button>`).join('')}</div>
+      <h4>Tamanho</h4>${ops('tam', [['p', 'Pequeno'], ['m', 'Médio'], ['g', 'Grande']])}<h4>Tema</h4>${ops('theme', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']])}
+      <div class="acoes"><button class="pri" data-a="fechar">Pronto</button></div>`);
+  },
+  ajustar(d) {
+    Aparencia.mudar(d.k, d.v);
+    for (const b of $('dlg').querySelectorAll(`[data-k=${d.k}]`)) b.setAttribute('aria-pressed', b.dataset.v === d.v);
+  },
   sugerir(d) { adicionar(d.n); },
   nova() {
     dialogo(`<h3>Nova lista</h3><form>${camposLista({ nome: '', tipo: 'm' })}${botoes('Criar')}</form>`, d => {
@@ -104,7 +117,7 @@ const acoes = {
   },
   config() {
     const l = atual();
-    dialogo(`<h3>Editar lista</h3><form>${camposLista(l)}<button type="button" class="peri" data-a="apagarLista">Apagar lista</button>${botoes('Salvar')}</form>`,
+    dialogo(`<h3>Editar lista</h3><form>${camposLista(l)}<button type="button" class="apaga" data-a="apagarLista">Apagar lista</button>${botoes('Salvar')}</form>`,
       d => { Object.assign(l, { nome: d.nome.trim() || l.nome, tipo: d.tipo, t: Date.now() }); salvar(); });
   },
   apagarLista() {
@@ -118,7 +131,7 @@ const acoes = {
       <div class="duo"><label>Quantidade<input id="f-q" name="q" maxlength="30" value="${esc(i.q)}"></label>
       <label>Preço total do item<input id="f-p" name="p" inputmode="decimal" placeholder="0,00" value="${i.p ? i.p.toFixed(2).replace('.', ',') : ''}"></label></div>
       ${m ? `<label>Setor<select id="f-s" name="s">${L.SETORES.map(s => `<option value="${s.id}" ${s.id === i.s ? 'selected' : ''}>${s.nome}</option>`).join('')}</select></label>` : ''}
-      <button type="button" class="peri" data-a="apagarItem" data-id="${i.id}">Remover item</button>${botoes('Salvar')}</form>`, f => {
+      <button type="button" class="apaga" data-a="apagarItem" data-id="${i.id}">Remover item</button>${botoes('Salvar')}</form>`, f => {
       if (m && f.s !== i.s) { const n = f.n.trim() || i.n, u = est.uso[L.norm(n)] ||= { n, c: 0 }; u.s = f.s; } // lembra o setor escolhido
       Object.assign(i, { n: f.n.trim() || i.n, q: f.q.trim(), p: L.lerPreco(f.p), s: f.s || i.s, t: Date.now() }); salvar();
     });

@@ -1,7 +1,7 @@
 // Rede primeiro (para receber atualizações), cópia guardada quando não há sinal.
-const CACHE = 'listando-v1', ARQ = ['./', 'index.html', 'style.css', 'logica.js', 'app.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
+const CACHE = 'listando-v2', ARQ = ['./', 'index.html', 'style.css', 'nunito.woff2', 'aparencia.js', 'logica.js', 'app.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ))); });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('list') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => {
