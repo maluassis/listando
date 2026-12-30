@@ -1,4 +1,4 @@
-# Lista de mercado
+# Listando
 
 App de listas que funciona no navegador, pode ser instalado no celular e abre sem internet. Não tem cadastro, servidor nem dependências.
 
