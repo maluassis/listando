@@ -29,6 +29,7 @@ function desenhar() {
   const l = atual();
   $('add').hidden = $('sug').hidden = !l; $('criar').hidden = !!l;
   l ? desenharLista(l) : desenharInicio();
+  Gatos.topo(!l ? 'inicio' : L.vivos(l).length ? 'lista' : null); Gatos.corpo();
 }
 const barra = (n, de) => `<span class="barra" style="display:block"><i style="width:${de ? n / de * 100 : 0}%"></i></span>`;
 function aoVivo(l) {
@@ -55,8 +56,8 @@ function desenharLista(l) {
   const linha = i => `<li class="${i.ok ? 'ok' : ''}"><label><input type="checkbox" id="c-${i.id}" data-id="${i.id}" ${i.ok ? 'checked' : ''} aria-label="${esc(i.n)}"></label>
     <button class="item" data-a="editar" data-id="${i.id}"><span>${esc(i.n)}</span><small>${[esc(i.q), i.p ? reais(i.p) : ''].filter(Boolean).join(' · ')}</small></button></li>`;
   const grupo = (t, is) => is.length ? `<h2>${t}</h2><ul class="itens">${is.map(linha).join('')}</ul>` : '';
-  por('corpo', (!v.length ? `<div class="cena"><span class="bola">${CESTA}</span><b>Nada por aqui ainda</b>Escreva o primeiro item ou cole uma lista inteira.</div>`
-    : falta.length ? '' : `<div class="cena fim"><span class="bola">${CERTO}</span><b>${l.tipo === 's' ? 'Tudo feito!' : 'Tudo no carrinho!'}</b>${plural(v.length)}${total ? ', ' + reais(total) : ''}</div>`)
+  por('corpo', (!v.length ? `<div class="cena"><button class="bola" data-gato="dorme" aria-label="Acordar o gato">${CESTA}</button><b>Nada por aqui ainda</b>Escreva o primeiro item ou cole uma lista inteira.</div>`
+    : falta.length ? '' : `<div class="cena fim"><button class="bola" data-gato="festa" aria-label="Rever a comemoração">${CERTO}</button><b>${l.tipo === 's' ? 'Tudo feito!' : 'Tudo no carrinho!'}</b>${plural(v.length)}${total ? ', ' + reais(total) : ''}</div>`)
     + (l.tipo === 's' ? (falta.length ? `<ul class="itens">${falta.map(linha).join('')}</ul>` : '') : L.SETORES.map(s => grupo(s.nome, falta.filter(i => i.s === s.id))).join(''))
     + grupo(l.tipo === 's' ? 'Feito' : 'No carrinho', feitos)
     + `<div class="acoes">${feitos.length ? `<button data-a="limpar">Remover marcados</button><button data-a="desmarcar">Desmarcar tudo</button>` : ''}<button data-a="config">Editar lista</button></div>`);
@@ -288,7 +289,12 @@ function receber() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acoes[b.dataset.a](b.dataset); });
 $('corpo').addEventListener('change', e => {
   const i = atual()?.itens.find(x => x.id === e.target.dataset.id);
-  if (i) { i.ok = e.target.checked; i.t = Date.now(); salvar(); $('c-' + i.id)?.focus({ preventScroll: true }); }
+  if (i) {
+    i.ok = e.target.checked; i.t = Date.now();
+    if (i.ok && L.vivos(atual()).every(x => x.ok)) Gatos.comemorar();
+    salvar(); if (i.ok) Gatos.passar();
+    $('c-' + i.id)?.focus({ preventScroll: true });
+  }
 });
 $('add').onsubmit = e => { e.preventDefault(); if ($('novo').value.trim()) adicionar($('novo').value); $('novo').value = ''; $('novo').focus(); };
 $('novo').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('add').requestSubmit(); } };

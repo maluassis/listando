@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Listando</title>
-<meta name="claude:search" content="App de listas em português, feito para o mercado. A pessoa digita itens, que são separados por setor, marca o que já pegou, soma preços e compartilha a lista por texto ou link. Visual claro e arredondado, com seis paletas de cores e três tamanhos. Também chamado de lista de compras ou checklist.">
+<meta name="claude:search" content="App de listas em português, feito para o mercado. A pessoa digita itens, que são separados por setor, marca o que já pegou, soma preços e compartilha a lista por texto ou link. Visual claro e arredondado, com seis paletas de cores, três tamanhos e dois gatos animados. Também chamado de lista de compras ou checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#d4f0f4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 <script src="aparencia.js"></script>
 </head>
 <body>
-<header><div class="col" id="topo"></div></header>
+<header><div class="col" id="topo"></div><div class="col" id="palco" aria-hidden="true" hidden></div></header>
 <main class="col">
   <p id="aviso" hidden>Este navegador não está deixando salvar. As listas somem ao fechar a página.</p>
   <div id="sug" aria-label="Sugestões"></div>
@@ -27,6 +27,7 @@
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"></dialog>
 <script src="logica.js"></script>
+<script src="gatos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
