@@ -15,6 +15,10 @@ As listas comuns ficam só no navegador de cada pessoa. As compartilhadas ao viv
 `nuvem.js` tem os dados públicos do projeto. As permissões estão em `firestore.rules`: depois de mudar esse arquivo, cole o conteúdo em Firestore Database > Regras e publique.
 A pasta `firebase/` traz o SDK 13.5.1 (licença Apache 2.0), guardado aqui para o app abrir sem internet.
 
+## Gatos
+
+`gatos.js` cuida das animações, que ficam em `gatos/` com as licenças. Elas param quando o aparelho pede menos movimento.
+
 ## Rodar
 
 `npm start` e abra http://localhost:8080. Testes: `npm test`.

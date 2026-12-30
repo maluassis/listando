@@ -94,6 +94,23 @@ small{font-size:.9em;color:var(--muted);font-weight:500}
 .cena svg{width:54px}
 .fim{background:var(--top);color:var(--top-ink);border-radius:18px;margin-top:14px;padding:22px 14px}
 .fim b{color:inherit}.fim .bola{background:var(--sup);color:var(--sup-ink);width:76px;height:76px}.fim svg{width:42px}
+/* Gatos: a pelagem não muda com a paleta; a "lua" clareia o fundo do gato preto no tema escuro */
+:root{--preto:#19171b;--contorno:light-dark(#19171b,#f3e6dc);--lua:light-dark(var(--top),color-mix(in srgb,var(--top-ink) 72%,var(--top)))}
+.gato svg{display:block;stroke:none;stroke-width:0}
+.preto path[fill^=rgb],.gato path[fill="rgb(0,0,0)"]{fill:var(--preto)}.preto path[stroke],.gato path[stroke="rgb(0,0,0)"]{stroke:var(--preto)}
+.gato path[fill="rgb(0,0,51)"]{fill:var(--contorno)}.gato path[stroke="rgb(0,0,51)"]{stroke:var(--contorno)}
+.patas svg{stroke:none}.patas path{fill:var(--link)}
+#palco>div{display:none;position:relative;overflow:hidden;pointer-events:none}
+#palco.inicio .duo,#palco.lista .trilha{display:block}
+.duo{width:290px;height:114px;margin:-4px auto -14px}
+.duo .gato{position:absolute;width:160px;height:160px}.duo .branco{left:0;bottom:-7px}.duo .preto{right:0;bottom:-22px}
+.duo::after{content:"";position:absolute;z-index:-1;right:18px;bottom:-26px;width:126px;height:126px;border-radius:50%;background:var(--lua)}.duo{isolation:isolate}
+.trilha{height:46px;max-width:420px;margin:4px auto -14px}#palco.lista{padding-inline:0}
+.patas{height:46px}.patas svg{height:46px!important}
+.anda{position:absolute;left:0;top:-20px;width:92px;height:92px;transform:translateX(-95px)}
+.cena button.bola{border:0;padding:0;overflow:hidden}
+.cena .bola.preto{width:200px;height:200px;background:var(--lua)}.cena .bola.preto svg{margin-top:-14px}
+.cena .bola.par{width:200px;height:200px;background:none;position:relative}.par .gato{position:absolute;inset:0;transition:opacity .35s;border-radius:50%}.par .some{opacity:0}
 .pe{position:sticky;bottom:0;background:var(--bg);padding-block:10px 14px;display:flex;gap:8px}
 .pe>button:only-child{flex:1}
 input,textarea,select{font:inherit;font-size:max(16px,var(--f));width:100%;min-height:max(44px,var(--h));padding:8px 14px;border:2px solid var(--muted);border-radius:14px;background:var(--card);color:var(--ink);resize:none}
