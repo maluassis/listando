@@ -74,6 +74,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-l
 #sug button{font-weight:700;font-size:.92em;padding-inline:14px}
 ul{list-style:none;margin:0;padding:0}
 .itens li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+#corpo .itens li{position:relative;overflow-x:clip;touch-action:pan-y}
+.itens .arrasta{user-select:none;background:light-dark(#b3261e,#8c1d18)}
+.itens .arrasta::before,.itens .arrasta::after{content:"Remover";position:absolute;top:50%;translate:0 -50%;color:#fff;font-weight:800;opacity:.7}
+.itens .arrasta::before{left:14px}.itens .arrasta::after{right:14px;z-index:-1}.itens .arrasta{isolation:isolate}
+.itens .vai::before,.itens .vai::after{opacity:1}
+.itens .arrasta>*{transform:translateX(var(--dx));background:var(--bg);border-radius:0}
 .itens label{flex:none;display:grid;place-items:center;width:44px;min-height:max(44px,var(--h));margin-left:-11px;cursor:pointer}
 .itens input{appearance:none;width:var(--c);height:var(--c);min-height:0;padding:0;margin:0;border:2px solid var(--muted);border-radius:7px;background:none;cursor:pointer}
 .itens input:checked{border-color:var(--sup);background:var(--sup)}

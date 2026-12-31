@@ -296,6 +296,39 @@ $('corpo').addEventListener('change', e => {
     $('c-' + i.id)?.focus({ preventScroll: true });
   }
 });
+/* ---------- arrastar um item para o lado remove (o aviso no pé da tela desfaz) ---------- */
+{
+  let g = null, soltou = 0; // g: arrasto em andamento
+  const volta = li => { li.classList.remove('arrasta', 'vai'); li.style.removeProperty('--dx'); };
+  $('corpo').addEventListener('pointerdown', e => {
+    const li = e.target.closest('.itens li');
+    if (li && e.isPrimary && e.button === 0 && !g) g = { li, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, ativo: false };
+  });
+  $('corpo').addEventListener('pointermove', e => {
+    if (!g || !e.isPrimary) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.ativo) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return g = null; // está rolando a tela
+      if (Math.abs(dx) < 10) return;
+      g.ativo = true; g.li.classList.add('arrasta'); g.li.setPointerCapture(e.pointerId);
+    }
+    g.dx = dx; g.li.style.setProperty('--dx', dx + 'px');
+    g.li.classList.toggle('vai', Math.abs(dx) > g.li.offsetWidth * .35);
+  });
+  $('corpo').addEventListener('pointerup', e => {
+    if (!g || !e.isPrimary) return;
+    const { li, dx, t, ativo } = g; g = null;
+    if (!ativo) return;
+    soltou = e.timeStamp;
+    const rapido = Math.abs(dx) > 60 && Math.abs(dx) / (e.timeStamp - t) > .6;
+    if (Math.abs(dx) <= li.offsetWidth * .35 && !rapido) return volta(li);
+    const l = atual(), i = l && L.vivos(l).find(x => x.id === li.querySelector('input').dataset.id);
+    i ? remover([i], `${i.n} removido`) : volta(li);
+  });
+  $('corpo').addEventListener('pointercancel', () => { if (g?.ativo) volta(g.li); g = null; });
+  // soltar o dedo não pode marcar nem abrir o item
+  $('corpo').addEventListener('click', e => { if (soltou && e.timeStamp - soltou < 80) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
 $('add').onsubmit = e => { e.preventDefault(); if ($('novo').value.trim()) adicionar($('novo').value); $('novo').value = ''; $('novo').focus(); };
 $('novo').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('add').requestSubmit(); } };
 addEventListener('storage', e => { if (e.key === CHAVE && e.newValue) { const a = est.atual; est = ler(); est.atual = a; desenhar(); } });
