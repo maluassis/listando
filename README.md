@@ -3,6 +3,7 @@
 App de listas que funciona no navegador, pode ser instalado no celular e abre sem internet. As listas compartilhadas ao vivo usam a conta Google e o Firebase; o resto funciona sem conta.
 
 - Digite `2 kg arroz, leite, pão` ou cole uma lista inteira; os itens são separados por setor.
+- Arraste um item para o lado para remover; o aviso no pé da tela desfaz.
 - Marque o que já pegou, informe preços e acompanhe o total.
 - Em **Aparência**, escolha entre seis paletas, três tamanhos e tema claro ou escuro.
 - **Compartilhar ao vivo:** quem aceita o convite vê e edita aquela lista em tempo real. O convite vale para uma pessoa, por 7 dias.
